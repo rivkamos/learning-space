@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { api } from '../api.js';
+import { Button, Card, EmptyState, ErrorNote, Field, PageBanner, useLoad } from '../components/ui.jsx';
+
+export default function Admin() {
+  const { data, error, loading, reload } = useLoad(() => api('/admin/groups'), []);
+  const [formError, setFormError] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function run(action, message, form) {
+    setBusy(true);
+    setFormError(null);
+    setNotice('');
+    try {
+      await action();
+      setNotice(message);
+      form?.reset();
+      reload();
+    } catch (err) {
+      setFormError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const submit = (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const body = Object.fromEntries(new FormData(form));
+    run(() => api('/admin/groups', { method: 'POST', body }), 'הקבוצה נפתחה והקישור נשלח', form);
+  };
+
+  return (
+    <>
+      <PageBanner title="קבוצות" subtitle="פתיחת קבוצות ומינוי מנהלות קבוצה" />
+      <div className="split">
+        <Card title="כל הקבוצות">
+          <ErrorNote error={error} />
+          {!loading && !data?.length && <EmptyState title="עוד אין קבוצות" />}
+          <ul className="list">
+            {(data ?? []).map((g) => (
+              <li key={g.id}>
+                <span className="grow"><strong>{g.name}</strong><br /><bdi className="muted">{g.adminEmail}</bdi></span>
+                {g.joined ? <span className="tag sage">פעילה</span> : (
+                  <>
+                    <span className="tag sand">טרם הצטרפה</span>
+                    <Button variant="ghost" small disabled={busy} onClick={() => run(() => api(`/admin/groups/${g.id}/resend`, { method: 'POST' }), 'הקישור נשלח שוב')}>שליחה חוזרת</Button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="קבוצה חדשה">
+          <form onSubmit={submit}>
+            <Field label="שם הקבוצה" name="name" maxLength={80} required />
+            <Field label="מייל מנהלת הקבוצה" name="adminEmail" type="email" dir="ltr" required />
+            <ErrorNote error={formError} />
+            <Button type="submit" disabled={busy}>{busy ? 'פותחת…' : 'פתיחת קבוצה'}</Button>
+            {notice && <p className="success" role="status">{notice}</p>}
+          </form>
+        </Card>
+      </div>
+    </>
+  );
+}

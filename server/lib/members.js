@@ -1,0 +1,18 @@
+import { HttpError } from './errors.js';
+
+/** Invites an email into a group. An invited member who has not joined yet gets the link again. */
+export async function inviteMember({ db, auth }, { email, groupId, role }) {
+  const existing = (await db.query('select * from profiles where email = $1', [email])).rows[0];
+  if (existing) {
+    if (existing.group_id !== groupId) {
+      // Deliberately the same wording for every other case, so nothing is learned about other groups.
+      throw new HttpError(409, 'הכתובת כבר רשומה במערכת');
+    }
+    if (existing.joined_at) throw new HttpError(409, 'כבר הצטרפה לקבוצה');
+    await auth.resend(email);
+    return { id: existing.id, status: 'resent' };
+  }
+  const { userId } = await auth.invite(email);
+  await db.query('insert into profiles (id, email, role, group_id) values ($1, $2, $3, $4)', [userId, email, role, groupId]);
+  return { id: userId, status: 'invited' };
+}
