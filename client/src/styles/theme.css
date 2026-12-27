@@ -3,12 +3,12 @@
   --sand: #efe0d5; --sage: #b5c6b3; --mist: #eeedee; --page: #efebeb; --surface: #faf8f7;
   --line: #e4dfdd; --ink: #171d2b; --muted: #676d7b; --danger: #a5433f;
   --radius: 18px; --radius-s: 10px; --shadow: 0 6px 24px rgb(17 28 48 / 7%);
-  --serif: 'Frank Ruhl Libre', serif; --sans: 'Assistant', system-ui, sans-serif;
+  --serif: 'Noto Serif Hebrew', serif; --sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 1100px; background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--sans); }
 h1, h2, h3, p { margin: 0; }
-h1 { font-family: var(--serif); font-weight: 500; line-height: 1.15; }
+h1 { font-family: var(--serif); font-weight: 600; line-height: 1.15; }
 h2 { font-size: 18px; font-weight: 700; }
 a { color: var(--blue-dark); text-decoration: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
