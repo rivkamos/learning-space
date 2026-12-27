@@ -18,6 +18,12 @@ export function AuthProvider({ children }) {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  // The session can no longer be renewed: show the sign-in screen.
+  useEffect(() => {
+    const end = () => setUser(null);
+    window.addEventListener('session-ended', end);
+    return () => window.removeEventListener('session-ended', end);
+  }, []);
 
   const enter = async (path, body) => {
     session.set(await api(path, { method: 'POST', body }));

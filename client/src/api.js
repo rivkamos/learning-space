@@ -28,9 +28,14 @@ async function send(path, { method = 'GET', body } = {}) {
 
 let refreshing;
 function refresh() {
-  refreshing ??= send('/auth/refresh', { method: 'POST', body: { refreshToken: session.get()?.refreshToken } })
+  if (refreshing) return refreshing;
+  const used = session.get()?.refreshToken;
+  refreshing = send('/auth/refresh', { method: 'POST', body: { refreshToken: used } })
     .then(({ res, data }) => {
+      // A sign-in that happened meanwhile is newer than this answer.
+      if (session.get()?.refreshToken !== used) return Boolean(session.get());
       session.set(res.ok ? data : null);
+      if (!res.ok) window.dispatchEvent(new Event('session-ended'));
       return res.ok;
     })
     .finally(() => { refreshing = null; });

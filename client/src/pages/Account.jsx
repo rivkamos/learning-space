@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api.js';
+import { api, session } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Button, Card, ErrorNote, Field, PageBanner } from '../components/ui.jsx';
 
@@ -15,7 +15,7 @@ export default function Account() {
     setDone(false);
     if (next !== again) return setError(new Error('שתי הסיסמאות החדשות לא זהות'));
     try {
-      await api('/auth/password', { method: 'POST', body: { current, next } });
+      session.set(await api('/auth/password', { method: 'POST', body: { current, next } }));
       setError(null);
       setDone(true);
       form.reset();

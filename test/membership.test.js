@@ -36,7 +36,8 @@ describe('סיסמה', () => {
     const me = a.students[1];
     await me.post('/auth/password').send({ current: 'wrong-password', next: 'brand-new-pass' }).expect(400);
     await me.post('/auth/password').send({ current: PASSWORD, next: 'short' }).expect(400);
-    await me.post('/auth/password').send({ current: PASSWORD, next: 'brand-new-pass' }).expect(204);
+    const changed = await me.post('/auth/password').send({ current: PASSWORD, next: 'brand-new-pass' }).expect(200);
+    assert.ok(changed.body.accessToken && changed.body.refreshToken);
     await t.login('alef-1@example.com', 'brand-new-pass');
     await t.api.post('/api/auth/password').send({ current: PASSWORD, next: 'brand-new-pass' }).expect(401);
   });

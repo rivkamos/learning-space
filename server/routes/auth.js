@@ -42,7 +42,8 @@ export default ({ db, auth, requireUser }) => {
       throw err;
     }
     await auth.setPassword(req.user.id, next);
-    res.status(204).end();
+    // A new password ends the existing sessions, this one included, so hand back a fresh one.
+    res.json(await auth.login(req.user.email, next));
   });
 
   router.get('/me', requireUser, async (req, res) => {
