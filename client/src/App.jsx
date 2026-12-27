@@ -26,14 +26,14 @@ export default function App() {
         <Route path="*" element={<p className="loading">טוען…</p>} />
       ) : !user ? (
         <Route path="*" element={<Login />} />
-      ) : user.role !== 'system_admin' && !user.group ? (
+      ) : !user.isSystemAdmin && !user.group ? (
         <Route path="*" element={<NoGroup />} />
       ) : (
         <Route element={<Layout />}>
           <Route path="/account" element={<Account />} />
-          {user.role === 'system_admin' ? (
+          {user.isSystemAdmin && <Route path="/admin" element={<Admin />} />}
+          {!user.group ? (
             <>
-              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </>
           ) : (

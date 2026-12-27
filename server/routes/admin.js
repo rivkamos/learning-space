@@ -24,13 +24,14 @@ export default (ctx) => {
       throw new HttpError(409, 'הכתובת כבר רשומה במערכת');
     }
     const group = (await db.query('insert into groups (name) values ($1) returning id, name', [name])).rows[0];
+    let status;
     try {
-      await inviteMember(ctx, { email, groupId: group.id, role: 'group_admin' });
+      ({ status } = await inviteMember(ctx, { email, groupId: group.id, role: 'group_admin', allowSystemAdmin: true }));
     } catch (err) {
       await db.query('delete from groups where id = $1', [group.id]);
       throw err;
     }
-    res.status(201).json({ ...group, adminEmail: email, joined: false });
+    res.status(201).json({ ...group, adminEmail: email, joined: status === 'added', status });
   });
 
   router.post('/groups/:id/resend', requireSystemAdmin, async (req, res) => {
@@ -63,7 +64,7 @@ export default (ctx) => {
       throw new HttpError(409, 'הכתובת כבר רשומה במערכת');
     }
     if (existing?.group_id === group.id && existing.role === 'group_admin') throw new HttpError(409, 'כבר מנהלת הקבוצה');
-    if (!existing?.group_id) await inviteMember(ctx, { email, groupId: group.id, role: 'student' });
+    if (!existing?.group_id) await inviteMember(ctx, { email, groupId: group.id, role: 'student', allowSystemAdmin: true });
     await transaction(db, async (client) => {
       await client.query(`update profiles set role = 'student' where group_id = $1 and role = 'group_admin'`, [group.id]);
       await client.query(`update profiles set role = 'group_admin' where email = $1 and group_id = $2`, [email, group.id]);

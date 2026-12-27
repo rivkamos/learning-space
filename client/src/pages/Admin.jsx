@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import GroupManager from './GroupManager.jsx';
 import { Button, Card, EmptyState, ErrorNote, Field, PageBanner, useLoad } from '../components/ui.jsx';
 
@@ -9,14 +10,17 @@ export default function Admin() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [managed, setManaged] = useState(null);
+  // Her own role can change here, so the menu is refreshed too.
+  const { reload: reloadUser } = useAuth();
 
   async function run(action, message, form) {
     setBusy(true);
     setFormError(null);
     setNotice('');
     try {
-      await action();
-      setNotice(message);
+      const result = await action();
+      setNotice(typeof message === 'function' ? message(result) : message);
+      reloadUser();
       form?.reset();
       reload();
     } catch (err) {
@@ -30,7 +34,7 @@ export default function Admin() {
     e.preventDefault();
     const form = e.target;
     const body = Object.fromEntries(new FormData(form));
-    run(() => api('/admin/groups', { method: 'POST', body }), 'הקבוצה נפתחה והקישור נשלח', form);
+    run(() => api('/admin/groups', { method: 'POST', body }), (group) => (group.status === 'added' ? 'הקבוצה נפתחה' : 'הקבוצה נפתחה והקישור נשלח'), form);
   };
 
   return (
@@ -65,7 +69,7 @@ export default function Admin() {
           </form>
         </Card>
       </div>
-      {managed && <GroupManager group={managed} groups={data ?? []} onClose={() => setManaged(null)} onChange={reload} />}
+      {managed && <GroupManager group={managed} groups={data ?? []} onClose={() => setManaged(null)} onChange={() => { reload(); reloadUser(); }} />}
     </>
   );
 }

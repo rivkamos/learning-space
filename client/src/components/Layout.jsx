@@ -17,15 +17,16 @@ export function Brand() {
 
 export default function Layout() {
   const { user, logout } = useAuth();
-  const links = user.role === 'system_admin'
-    ? [{ to: '/admin', label: 'קבוצות', icon: Building2 }]
-    : [
+  const groupLinks = user.group
+    ? [
         { to: '/', label: 'בית', icon: House },
         { to: '/subjects', label: 'מקצועות', icon: BookOpen },
         { to: '/schedule', label: 'מערכת שעות', icon: CalendarDays },
         { to: '/chat', label: 'צ׳אט', icon: MessagesSquare },
         ...(user.role === 'group_admin' ? [{ to: '/students', label: 'תלמידות', icon: Users }] : []),
-      ];
+      ]
+    : [];
+  const links = [...groupLinks, ...(user.isSystemAdmin ? [{ to: '/admin', label: 'קבוצות', icon: Building2 }] : [])];
   return (
     <div className="shell">
       <nav className="rail" aria-label="ניווט מהיר">
@@ -47,7 +48,7 @@ export default function Layout() {
         </header>
         <main className="content"><Outlet /></main>
       </div>
-      {user.role !== 'system_admin' && <UpcomingPopup />}
+      {user.group && <UpcomingPopup />}
     </div>
   );
 }

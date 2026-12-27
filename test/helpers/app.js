@@ -33,7 +33,7 @@ export async function startApp() {
   async function createSystemAdmin() {
     const email = 'system@example.com';
     const id = await auth.createUser(email, PASSWORD);
-    await db.query(`insert into profiles (id, email, role, joined_at) values ($1, $2, 'system_admin', now())`, [id, email]);
+    await db.query(`insert into profiles (id, email, role, is_system_admin, joined_at) values ($1, $2, 'student', true, now())`, [id, email]);
     return login(email);
   }
 

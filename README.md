@@ -15,6 +15,9 @@ npm run dev                 # http://localhost:5173
 
 בלי Supabase: להגדיר ב-`.env` את `AUTH_PROVIDER=local`. קישורי ההצטרפות יודפסו למסוף במקום להישלח במייל.
 
+## עדכון אתר קיים
+אחרי משיכת קוד חדש יש להריץ `npm run db:migrate` מול מסד הנתונים.
+
 ## בדיקות
 `npm test`, עם `TEST_DATABASE_URL` שמצביע על מסד **זמני** (הבדיקות מוחקות את הסכמה `public`).
 

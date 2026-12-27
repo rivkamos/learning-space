@@ -46,9 +46,10 @@ export default ({ db, auth, requireUser }) => {
   });
 
   router.get('/me', requireUser, async (req, res) => {
-    const { id, email, role, groupId } = req.user;
+    const { id, email, groupId, isSystemAdmin } = req.user;
+    const role = !groupId && isSystemAdmin ? 'system_admin' : req.user.role;
     const group = groupId ? (await db.query('select id, name from groups where id = $1', [groupId])).rows[0] : null;
-    res.json({ id, email, role, group });
+    res.json({ id, email, role, group, isSystemAdmin });
   });
 
   return router;

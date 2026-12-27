@@ -27,6 +27,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    reload: load,
     justLoggedIn,
     clearJustLoggedIn: useCallback(() => setJustLoggedIn(false), []),
     login: (email, password) => enter('/auth/login', { email, password }),

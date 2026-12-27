@@ -6,6 +6,6 @@ const email = v.email(process.argv[2]);
 const password = v.password(process.env.ADMIN_PASSWORD);
 const { db, auth } = createDeps();
 const id = await auth.createUser(email, password);
-await db.query(`insert into profiles (id, email, role, joined_at) values ($1, $2, 'system_admin', now())`, [id, email]);
+await db.query(`insert into profiles (id, email, role, is_system_admin, joined_at) values ($1, $2, 'student', true, now())`, [id, email]);
 await db.end();
 console.log(`System admin created: ${email}`);
