@@ -7,7 +7,19 @@ export default function Students() {
   const [results, setResults] = useState([]);
   const [formError, setFormError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const labels = { invited: 'נשלח קישור', resent: 'הקישור נשלח שוב' };
+  const labels = { invited: 'נשלח קישור', resent: 'הקישור נשלח שוב', added: 'נוספה לקבוצה' };
+
+  async function remove(student) {
+    if (!window.confirm(`להסיר את ${student.email} מהקבוצה? מה שהוסיפה יישאר.`)) return;
+    setFormError(null);
+    try {
+      await api(`/students/${student.id}`, { method: 'DELETE' });
+      setResults([]);
+      reload();
+    } catch (err) {
+      setFormError(err);
+    }
+  }
 
   async function invite(emails) {
     setBusy(true);
@@ -49,6 +61,7 @@ export default function Students() {
                     <Button variant="ghost" small disabled={busy} onClick={() => invite([s.email])}>שליחה חוזרת</Button>
                   </>
                 )}
+                {s.role === 'student' && <Button variant="ghost" small onClick={() => remove(s)}>הסרה</Button>}
               </li>
             ))}
           </ul>

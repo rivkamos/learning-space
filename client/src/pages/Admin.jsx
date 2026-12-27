@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import GroupManager from './GroupManager.jsx';
 import { Button, Card, EmptyState, ErrorNote, Field, PageBanner, useLoad } from '../components/ui.jsx';
 
 export default function Admin() {
@@ -7,6 +8,7 @@ export default function Admin() {
   const [formError, setFormError] = useState(null);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [managed, setManaged] = useState(null);
 
   async function run(action, message, form) {
     setBusy(true);
@@ -48,6 +50,7 @@ export default function Admin() {
                     <Button variant="ghost" small disabled={busy} onClick={() => run(() => api(`/admin/groups/${g.id}/resend`, { method: 'POST' }), 'הקישור נשלח שוב')}>שליחה חוזרת</Button>
                   </>
                 )}
+                <Button variant="ghost" small onClick={() => setManaged(g)}>ניהול</Button>
               </li>
             ))}
           </ul>
@@ -62,6 +65,7 @@ export default function Admin() {
           </form>
         </Card>
       </div>
+      {managed && <GroupManager group={managed} groups={data ?? []} onClose={() => setManaged(null)} onChange={reload} />}
     </>
   );
 }

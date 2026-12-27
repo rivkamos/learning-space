@@ -35,5 +35,15 @@ export default (ctx) => {
     res.json({ results });
   });
 
+  // The account and everything she added stay; only the membership ends.
+  router.delete('/:id', requireGroupAdmin, async (req, res) => {
+    const { rowCount } = await db.query(
+      `update profiles set group_id = null where id = $1 and group_id = $2 and role = 'student'`,
+      [req.params.id, req.user.groupId],
+    );
+    if (!rowCount) throw new HttpError(404, 'התלמידה לא נמצאה');
+    res.status(204).end();
+  });
+
   return router;
 };

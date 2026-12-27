@@ -125,3 +125,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .status-line { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 .dot.ok { background: #5b8f68; } .dot.bad { background: var(--danger); }
+
+.narrow { max-width: 440px; }
+.btn.on-dark { color: #fff; border-color: rgb(255 255 255 / 30%); }
+.modal-section { font-size: 15px; margin: 22px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.list select { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; background: #fff; }

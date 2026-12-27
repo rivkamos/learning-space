@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
+import Forgot from './pages/Forgot.jsx';
+import Account from './pages/Account.jsx';
+import NoGroup from './pages/NoGroup.jsx';
 import SetPassword from './pages/SetPassword.jsx';
 import Status from './pages/Status.jsx';
 import Admin from './pages/Admin.jsx';
@@ -18,12 +21,16 @@ export default function App() {
     <Routes>
       <Route path="/set-password" element={<SetPassword />} />
       <Route path="/status" element={<Status />} />
+      <Route path="/forgot" element={<Forgot />} />
       {user === undefined ? (
         <Route path="*" element={<p className="loading">טוען…</p>} />
       ) : !user ? (
         <Route path="*" element={<Login />} />
+      ) : user.role !== 'system_admin' && !user.group ? (
+        <Route path="*" element={<NoGroup />} />
       ) : (
         <Route element={<Layout />}>
+          <Route path="/account" element={<Account />} />
           {user.role === 'system_admin' ? (
             <>
               <Route path="/admin" element={<Admin />} />

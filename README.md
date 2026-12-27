@@ -1,9 +1,9 @@
 # מרחב למידה
 
-אתר (למחשב) למערכת השעות, המטלות, החומרים והצ'אט של קבוצת לימוד. React, ‏Express, ‏Supabase, ‏Vercel.
+אתר (למחשב בלבד, ללא תמיכה בטלפון) למערכת השעות, המטלות, החומרים והצ'אט של קבוצת לימוד. React, ‏Express, ‏Supabase, ‏Vercel.
 
 ## הרצה מקומית
-נדרשים Node 20 ומעלה ו-PostgreSQL.
+נדרשים Node 22.9 ומעלה ו-PostgreSQL.
 
 ```bash
 npm install

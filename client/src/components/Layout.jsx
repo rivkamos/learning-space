@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BookOpen, CalendarDays, House, LogOut, MessagesSquare, Users, Building2 } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Avatar } from './ui.jsx';
@@ -42,7 +42,7 @@ export default function Layout() {
           </nav>
           <div className="who">
             {user.group && <span className="group-pill">{user.group.name}</span>}
-            <span title={user.email}><Avatar email={user.email} /></span>
+            <Link to="/account" title={`החשבון שלי: ${user.email}`} aria-label="החשבון שלי"><Avatar email={user.email} /></Link>
           </div>
         </header>
         <main className="content"><Outlet /></main>
