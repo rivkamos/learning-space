@@ -1,0 +1,4 @@
+.links-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--lavender); color: var(--navy); }
+.links-title { display: block; font-weight: 600; }
+.links-title:hover { text-decoration: underline; }
+.links-host { display: block; text-align: right; }

@@ -1,0 +1,10 @@
+.sched-on-dark.btn { color: #fff; border-color: rgb(255 255 255 / 35%); }
+.sched-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.sched-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.sched-day { display: flex; flex-direction: column; gap: 8px; min-height: 260px; padding: 12px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.sched-day h2 { display: flex; flex-direction: column; align-items: center; font-size: 15px; }
+.sched-today { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.sched-lesson { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--mist); border-inline-start: 3px solid var(--blue); border-radius: var(--radius-s); overflow-wrap: anywhere; }
+.sched-time { direction: ltr; unicode-bidi: isolate; align-self: flex-start; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.list .sched-time { align-self: center; }
+.sched-actions { display: flex; justify-content: flex-end; }

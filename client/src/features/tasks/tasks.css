@@ -1,0 +1,12 @@
+.list li.task-row { align-items: flex-start; }
+.task-check { display: grid; place-items: center; flex: none; width: 26px; height: 26px; padding: 0; border: 2px solid var(--blue); border-radius: 8px; background: #fff; color: #fff; cursor: pointer; }
+.task-check[aria-pressed='true'] { background: var(--blue-dark); border-color: var(--blue-dark); }
+.task-check:disabled { opacity: 0.55; cursor: default; }
+.task-title { display: block; }
+.task-done .task-title { color: var(--muted); }
+.task-description { white-space: pre-wrap; margin: 2px 0 4px; }
+.task-tag { display: inline-block; margin-inline-start: 8px; }
+.task-next { display: flex; flex-direction: column; gap: 4px; color: var(--ink); overflow-wrap: anywhere; }
+.task-next-title { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.25; }
+.task-overdue-note { margin-top: 12px; color: var(--danger); font-size: 14px; font-weight: 600; }
+.task-popup-close { width: 100%; margin-top: 16px; }
