@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BookOpen, CalendarDays, House, LogOut, MessagesSquare, Users, Building2 } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Avatar } from './ui.jsx';
+import TaskBell from '../features/tasks/TaskBell.jsx';
 import UpcomingPopup from '../features/tasks/UpcomingPopup.jsx';
 
 export function Brand() {
@@ -43,6 +44,7 @@ export default function Layout() {
           </nav>
           <div className="who">
             {user.group && <span className="group-pill">{user.group.name}</span>}
+            {user.group && <TaskBell />}
             <Link to="/account" title={`החשבון שלי: ${user.email}`} aria-label="החשבון שלי"><Avatar email={user.email} /></Link>
           </div>
         </header>

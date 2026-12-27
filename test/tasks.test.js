@@ -188,3 +188,16 @@ describe('המטלות הקרובות', () => {
     assert.equal(find(await at('2026-12-20T22:00:00Z'), 'חורף').overdue, true);
   });
 });
+
+describe('פעמון המטלות הפתוחות', () => {
+  it('counts every task she has not marked, however far ahead, only in her group', async () => {
+    const open = async (client) => titles((await client.get('/tasks/open').expect(200)).body.tasks);
+    const subject = await newSubject(a.students[0], 'פיזיקה');
+    const far = await newTask(a.students[0], subject, 'רחוקה', '2029-01-01');
+    assert.ok((await open(a.students[0])).includes('רחוקה'));
+    await a.students[0].put(`/tasks/${far.id}/done`).expect((res) => assert.ok(res.status < 300));
+    assert.ok(!(await open(a.students[0])).includes('רחוקה'));
+    assert.ok((await open(a.students[1])).includes('רחוקה'));
+    assert.deepEqual(await open(b.students[0]), []);
+  });
+});

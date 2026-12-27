@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { Button, Card, EmptyState, ErrorNote, Field, IconButton, Modal, useLoad } from '../../components/ui.jsx';
-import { DoneToggle, DueLabel, useTasksChanged } from './common.jsx';
+import { DoneToggle, DueLabel, notifyTasksChanged, useTasksChanged } from './common.jsx';
 import './tasks.css';
 
 export default function SubjectTasks({ subjectId }) {
@@ -25,7 +25,7 @@ export default function SubjectTasks({ subjectId }) {
     try {
       await api(editing.id ? `/tasks/${editing.id}` : '/tasks', { method: editing.id ? 'PATCH' : 'POST', body });
       close();
-      reload();
+      notifyTasksChanged();
     } catch (err) {
       setFormError(err);
     } finally {
@@ -38,7 +38,7 @@ export default function SubjectTasks({ subjectId }) {
     setActionError(null);
     try {
       await api(`/tasks/${task.id}`, { method: 'DELETE' });
-      reload();
+      notifyTasksChanged();
     } catch (err) {
       setActionError(err);
     }

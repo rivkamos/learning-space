@@ -66,6 +66,11 @@ export default ({ db, now, requireMember }) => {
     res.json({ tasks: await find(req.user, 'd.task_id is null and t.due_date <= $3::date + 7') });
   });
 
+  // For the bell: everything she has not marked yet, however far ahead.
+  router.get('/open', async (req, res) => {
+    res.json({ tasks: await find(req.user, 'd.task_id is null') });
+  });
+
   // For the home card.
   router.get('/next', async (req, res) => {
     const [task = null] = await find(req.user, 'd.task_id is null and t.due_date >= $3::date', [], 'limit 1');

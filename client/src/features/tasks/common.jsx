@@ -4,6 +4,8 @@ import { api } from '../../api.js';
 
 const CHANGED = 'tasks-changed';
 
+export const notifyTasksChanged = () => window.dispatchEvent(new Event(CHANGED));
+
 /** Reloads a list when a V is changed elsewhere (the popup sits above the home card and the subject page). */
 export function useTasksChanged(reload) {
   useEffect(() => {
@@ -39,7 +41,7 @@ export function DoneToggle({ task, onChange, onError }) {
     try {
       await api(`/tasks/${task.id}/done`, { method: task.done ? 'DELETE' : 'PUT' });
       onChange(!task.done);
-      window.dispatchEvent(new Event(CHANGED));
+      notifyTasksChanged();
     } catch (err) {
       onError(err);
     } finally {
