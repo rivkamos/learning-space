@@ -15,6 +15,15 @@ npm run dev                 # http://localhost:5173
 
 בלי Supabase: להגדיר ב-`.env` את `AUTH_PROVIDER=local`. קישורי ההצטרפות יודפסו למסוף במקום להישלח במייל.
 
+## שליחת מייל עם Brevo
+ההגדרה נעשית ב-Supabase. אין מפתחות בריפו ואין צורך בשינוי קוד.
+
+1. ב-Brevo: לפתוח חשבון, ולאמת כתובת שולחת (Senders). כדאי דומיין משלכן: כתובת Gmail תוחלף ב-`@brevosend.com` ועלולה להגיע לספאם.
+2. ב-Brevo: ‏Settings → SMTP & API. להעתיק את ה-Login וליצור SMTP key (לא API key).
+3. ב-Supabase: ‏Authentication → SMTP, להפעיל Custom SMTP: ‏Host `smtp-relay.brevo.com`, ‏Port `587`, ‏Username = ה-Login, ‏Password = ה-SMTP key, ‏Sender = הכתובת שאומתה.
+4. ב-Supabase: ‏Authentication → Email Templates. להדביק את `supabase/templates/invite.html` תחת Invite user, ואת `supabase/templates/recovery.html` תחת Reset password.
+5. ב-Supabase: ‏Authentication → Rate Limits, להעלות את מכסת המיילים לשעה (התוכנית החינמית של Brevo: עד 300 ביום).
+
 ## עדכון אתר קיים
 אחרי משיכת קוד חדש יש להריץ `npm run db:migrate` מול מסד הנתונים.
 
