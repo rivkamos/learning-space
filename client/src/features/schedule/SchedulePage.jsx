@@ -90,7 +90,7 @@ export default function SchedulePage() {
         <>
           <div className="sched-nav">
             <IconButton label="השבוע הקודם" onClick={() => go(addDays(view.week, -7))}><ChevronRight size={18} /></IconButton>
-            <strong>{shortDate(view.week)} – {shortDate(addDays(view.week, 5))}.{view.week.slice(0, 4)}</strong>
+            <strong>{shortDate(dateOfDay(view.week, 0))} – {shortDate(addDays(view.week, 5))}.{addDays(view.week, 5).slice(0, 4)}</strong>
             <IconButton label="השבוע הבא" onClick={() => go(addDays(view.week, 7))}><ChevronLeft size={18} /></IconButton>
             {view.week === view.currentWeek
               ? <span className="tag">השבוע הנוכחי</span>

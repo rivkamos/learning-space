@@ -44,7 +44,11 @@ export default function Home() {
       <div className="home-grid">
         <DeadlineWidget />
         <TodayWidget />
-        <Card title="המקצועות שלנו" action={<Link to="/subjects">הכול ←</Link>} className="span-2">
+        <Link to="/chat" className="promo">
+          <span className="promo-art" aria-hidden="true"><RibbonArt /></span>
+          <span className="promo-text">לומדות לעומק.<br />מתקדמות יחד.</span>
+        </Link>
+        <Card title="המקצועות שלנו" action={<Link to="/subjects">הכול ←</Link>} className="span-3">
           {list.length ? (
             <div className="subject-grid">
               {list.slice(0, 6).map((s, i) => (
@@ -56,10 +60,6 @@ export default function Home() {
             </div>
           ) : !subjects.loading && <EmptyState title="עוד אין מקצועות" action={<Link to="/subjects">להוספת מקצוע</Link>} />}
         </Card>
-        <Link to="/chat" className="promo">
-          <span className="promo-art" aria-hidden="true"><RibbonArt /></span>
-          <span className="promo-text">לומדות לעומק.<br />מתקדמות יחד.</span>
-        </Link>
       </div>
     </>
   );
