@@ -1,6 +1,6 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { startApp } from './helpers/app.js';
+import { startApp, PASSWORD } from './helpers/app.js';
 
 let t, root, other, group;
 before(async () => {
@@ -12,8 +12,7 @@ after(() => t.stop());
 
 describe('מנהלת מערכת שהיא גם מנהלת קבוצה', () => {
   it('another group admin cannot pull her into a group', async () => {
-    const { body } = await other.admin.post('/students').send({ emails: ['system@example.com'] }).expect(200);
-    assert.equal(body.results[0].status, 'error');
+    await other.admin.post('/students').send({ email: 'system@example.com', password: PASSWORD }).expect(409);
     assert.equal((await root.get('/auth/me')).body.group, null);
   });
 
@@ -33,7 +32,7 @@ describe('מנהלת מערכת שהיא גם מנהלת קבוצה', () => {
   });
 
   it('she stays system admin after being replaced, and after the group is deleted', async () => {
-    await root.post(`/admin/groups/${group.id}/admin`).send({ email: 'next@example.com' }).expect(204);
+    await root.post(`/admin/groups/${group.id}/admin`).send({ email: 'next@example.com', password: PASSWORD }).expect(204);
     assert.equal((await root.get('/auth/me')).body.role, 'student');
     await root.delete(`/admin/groups/${group.id}`).send({ name: 'שלי' }).expect(204);
     const me = (await root.get('/auth/me')).body;

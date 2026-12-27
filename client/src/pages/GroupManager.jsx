@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import PasswordModal from '../components/PasswordModal.jsx';
 import { Button, ErrorNote, Field, Modal, useLoad } from '../components/ui.jsx';
 
 export default function GroupManager({ group, groups, onClose, onChange }) {
   const members = useLoad(() => api(`/admin/groups/${group.id}/members`), [group.id]);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
+  const [resetting, setResetting] = useState(null);
   const others = groups.filter((g) => g.id !== group.id);
 
   async function run(action, message) {
@@ -26,8 +28,8 @@ export default function GroupManager({ group, groups, onClose, onChange }) {
   const replaceAdmin = async (e) => {
     e.preventDefault();
     const form = e.target;
-    const email = form.email.value;
-    if (await run(() => api(`/admin/groups/${group.id}/admin`, { method: 'POST', body: { email } }), 'מנהלת הקבוצה הוחלפה')) form.reset();
+    const body = Object.fromEntries(new FormData(form));
+    if (await run(() => api(`/admin/groups/${group.id}/admin`, { method: 'POST', body }), 'מנהלת הקבוצה הוחלפה')) form.reset();
   };
 
   const move = (member, groupId) => {
@@ -40,6 +42,18 @@ export default function GroupManager({ group, groups, onClose, onChange }) {
     e.preventDefault();
     const name = e.target.confirmName.value;
     if (await run(() => api(`/admin/groups/${group.id}`, { method: 'DELETE', body: { name } }), '')) onClose();
+  }
+
+  // One dialog at a time: the password dialog replaces the group dialog until it closes.
+  if (resetting) {
+    return (
+      <PasswordModal
+        path={`/admin/users/${resetting.id}/password`}
+        email={resetting.email}
+        onClose={() => setResetting(null)}
+        onDone={() => { setNotice(`הסיסמה של ${resetting.email} הוחלפה`); setResetting(null); }}
+      />
+    );
   }
 
   return (
@@ -56,12 +70,14 @@ export default function GroupManager({ group, groups, onClose, onChange }) {
                 {others.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select>
             )}
+            <Button variant="ghost" small onClick={() => setResetting(m)}>איפוס סיסמה</Button>
           </li>
         ))}
       </ul>
       <h3 className="modal-section">החלפת מנהלת הקבוצה</h3>
       <form onSubmit={replaceAdmin}>
-        <Field label="מייל המנהלת החדשה" name="email" type="email" dir="ltr" required />
+        <Field label="מייל המנהלת החדשה" name="email" type="email" dir="ltr" autoComplete="off" required />
+        <Field label="סיסמה (רק לחשבון חדש)" name="password" dir="ltr" autoComplete="off" minLength={8} />
         <Button type="submit">החלפה</Button>
       </form>
       <h3 className="modal-section">מחיקת הקבוצה</h3>

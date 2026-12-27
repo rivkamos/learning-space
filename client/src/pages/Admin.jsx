@@ -34,7 +34,7 @@ export default function Admin() {
     e.preventDefault();
     const form = e.target;
     const body = Object.fromEntries(new FormData(form));
-    run(() => api('/admin/groups', { method: 'POST', body }), (group) => (group.status === 'added' ? 'הקבוצה נפתחה' : 'הקבוצה נפתחה והקישור נשלח'), form);
+    run(() => api('/admin/groups', { method: 'POST', body }), (group) => (group.status === 'created' ? 'הקבוצה נפתחה. מסרי למנהלת את הסיסמה.' : 'הקבוצה נפתחה'), form);
   };
 
   return (
@@ -48,12 +48,6 @@ export default function Admin() {
             {(data ?? []).map((g) => (
               <li key={g.id}>
                 <span className="grow"><strong>{g.name}</strong><br /><bdi className="muted">{g.adminEmail}</bdi></span>
-                {g.joined ? <span className="tag sage">פעילה</span> : (
-                  <>
-                    <span className="tag sand">טרם הצטרפה</span>
-                    <Button variant="ghost" small disabled={busy} onClick={() => run(() => api(`/admin/groups/${g.id}/resend`, { method: 'POST' }), 'הקישור נשלח שוב')}>שליחה חוזרת</Button>
-                  </>
-                )}
                 <Button variant="ghost" small onClick={() => setManaged(g)}>ניהול</Button>
               </li>
             ))}
@@ -62,7 +56,8 @@ export default function Admin() {
         <Card title="קבוצה חדשה">
           <form onSubmit={submit}>
             <Field label="שם הקבוצה" name="name" maxLength={80} required />
-            <Field label="מייל מנהלת הקבוצה" name="adminEmail" type="email" dir="ltr" required />
+            <Field label="מייל מנהלת הקבוצה" name="adminEmail" type="email" dir="ltr" autoComplete="off" required />
+            <Field label="סיסמה למנהלת (לא נדרשת לחשבון קיים)" name="password" dir="ltr" autoComplete="off" minLength={8} />
             <ErrorNote error={formError} />
             <Button type="submit" disabled={busy}>{busy ? 'פותחת…' : 'פתיחת קבוצה'}</Button>
             {notice && <p className="success" role="status">{notice}</p>}

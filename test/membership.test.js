@@ -62,8 +62,9 @@ describe('הסרה והעברה', () => {
   });
 
   it('a removed student can be added to another group with her password', async () => {
-    const { body } = await b.admin.post('/students').send({ emails: ['alef-2@example.com'] }).expect(200);
-    assert.equal(body.results[0].status, 'added');
+    const { body } = await b.admin.post('/students').send({ email: 'alef-2@example.com', password: 'ignored-password' }).expect(201);
+    // Her own password stays.
+    assert.equal(body.status, 'added');
     const student = await t.login('alef-2@example.com');
     assert.deepEqual((await student.get('/subjects').expect(200)).body, []);
     await student.patch(`/subjects/${subject.id}`).send({ name: 'x' }).expect(404);
@@ -91,7 +92,7 @@ describe('החלפת מנהלת ומחיקת קבוצה', () => {
   });
 
   it('a new address can be made group admin', async () => {
-    await root.post(`/admin/groups/${a.id}/admin`).send({ email: 'fresh@example.com' }).expect(204);
+    await root.post(`/admin/groups/${a.id}/admin`).send({ email: 'fresh@example.com', password: PASSWORD }).expect(204);
     const fresh = await t.join('fresh@example.com');
     assert.equal((await fresh.get('/auth/me')).body.role, 'group_admin');
   });

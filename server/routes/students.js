@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
-import { inviteMember } from '../lib/members.js';
+import { addMember, setFirstPassword } from '../lib/members.js';
 import * as v from '../lib/validate.js';
 
 export default (ctx) => {
@@ -16,23 +16,21 @@ export default (ctx) => {
     res.json(rows);
   });
 
-  // One bad address does not stop the others, so each gets its own result.
   router.post('/', requireGroupAdmin, async (req, res) => {
-    const { emails } = req.body;
-    if (!Array.isArray(emails) || !emails.length) throw new HttpError(400, 'חסרות כתובות מייל');
-    if (emails.length > 60) throw new HttpError(400, 'עד 60 כתובות בכל פעם');
-    const results = [];
-    for (const raw of emails) {
-      try {
-        const email = v.email(raw);
-        const { status } = await inviteMember(ctx, { email, groupId: req.user.groupId, role: 'student' });
-        results.push({ email, status });
-      } catch (err) {
-        if (!(err instanceof HttpError)) throw err;
-        results.push({ email: String(raw), status: 'error', error: err.message });
-      }
-    }
-    res.json({ results });
+    const email = v.email(req.body.email);
+    const { id, status } = await addMember(ctx, { email, password: req.body.password, groupId: req.user.groupId, role: 'student' });
+    res.status(201).json({ id, email, status });
+  });
+
+  // For a forgotten password. Never for the system admin, who may be a member of the group.
+  router.post('/:id/password', requireGroupAdmin, async (req, res) => {
+    const { rows } = await db.query(
+      `select * from profiles where id = $1 and group_id = $2 and role = 'student'`,
+      [req.params.id, req.user.groupId],
+    );
+    if (!rows[0] || rows[0].is_system_admin) throw new HttpError(404, 'התלמידה לא נמצאה');
+    await setFirstPassword(ctx, rows[0].id, req.body.password);
+    res.status(204).end();
   });
 
   // The account and everything she added stay; only the membership ends.

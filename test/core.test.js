@@ -24,8 +24,8 @@ describe('שלד', () => {
 });
 
 describe('קבוצות ותלמידות', () => {
-  it('system admin opens a group and its admin joins through the link', async () => {
-    await root.post('/admin/groups').send({ name: 'כיתה א', adminEmail: 'Head@Example.com' }).expect(201);
+  it('system admin opens a group and chooses its admin password', async () => {
+    await root.post('/admin/groups').send({ name: 'כיתה א', adminEmail: 'Head@Example.com', password: PASSWORD }).expect(201);
     const head = await t.join('head@example.com');
     const me = await head.get('/auth/me').expect(200);
     assert.equal(me.body.role, 'group_admin');
@@ -51,15 +51,42 @@ describe('קבוצות ותלמידות', () => {
   it('the group admin sees the student list; a student cannot add students', async () => {
     const { body } = await a.admin.get('/students').expect(200);
     assert.equal(body.length, 3);
-    await a.students[0].post('/students').send({ emails: ['new@example.com'] }).expect(403);
+    await a.students[0].post('/students').send({ email: 'new@example.com', password: PASSWORD }).expect(403);
   });
 
   it('a student belongs to one group only', async () => {
     b = await t.group('bet', 1);
-    const { body } = await b.admin.post('/students').send({ emails: ['alef-0@example.com', 'bad', 'ok@example.com'] }).expect(200);
-    assert.deepEqual(body.results.map((r) => r.status), ['error', 'error', 'invited']);
-    const again = await b.admin.post('/students').send({ emails: ['ok@example.com'] }).expect(200);
-    assert.equal(again.body.results[0].status, 'resent');
+    const add = (email, password = PASSWORD) => b.admin.post('/students').send({ email, password });
+    await add('alef-0@example.com').expect(409);
+    await add('bet-0@example.com').expect(409);
+    await add('bad').expect(400);
+  });
+
+  it('whoever adds a student chooses her password, and no mail is sent', async () => {
+    const mails = t.auth.sent.length;
+    await b.admin.post('/students').send({ email: 'ok@example.com' }).expect(400);
+    await b.admin.post('/students').send({ email: 'ok@example.com', password: 'short' }).expect(400);
+    await b.admin.post('/students').send({ email: 'ok@example.com', password: 'chosen-by-admin' }).expect(201);
+    await t.login('ok@example.com', 'chosen-by-admin');
+    assert.equal(t.auth.sent.length, mails);
+  });
+
+  it('the group admin resets a forgotten password, only in her own group', async () => {
+    const student = a.students[1];
+    await b.admin.post(`/students/${student.id}/password`).send({ password: 'replaced-pass' }).expect(404);
+    await a.students[0].post(`/students/${student.id}/password`).send({ password: 'replaced-pass' }).expect(403);
+    await a.admin.post(`/students/${student.id}/password`).send({ password: 'replaced-pass' }).expect(204);
+    await t.login('alef-1@example.com', 'replaced-pass');
+  });
+
+  it('the system admin resets a group admin password, and nobody else can reset hers', async () => {
+    const head = (await a.admin.get('/auth/me')).body;
+    await b.admin.post(`/admin/users/${head.id}/password`).send({ password: 'replaced-pass' }).expect(403);
+    await root.post(`/admin/users/${head.id}/password`).send({ password: 'replaced-pass' }).expect(204);
+    await t.login('alef-admin@example.com', 'replaced-pass');
+    const me = (await root.get('/auth/me')).body;
+    await root.post('/admin/groups').send({ name: 'שלי', adminEmail: 'x-admin@example.com', password: PASSWORD }).expect(201);
+    await a.admin.post(`/students/${me.id}/password`).send({ password: 'replaced-pass' }).expect(404);
   });
 });
 

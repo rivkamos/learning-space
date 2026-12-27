@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { Button, ErrorNote, Field } from '../components/ui.jsx';
 import AuthScreen from './AuthScreen.jsx';
@@ -30,7 +29,7 @@ export default function Login() {
         <ErrorNote error={error} />
         <Button type="submit" disabled={busy}>{busy ? 'מתחברת…' : 'כניסה'}</Button>
       </form>
-      <Link to="/forgot" className="muted-link">שכחתי סיסמה</Link>
+      <p className="muted">שכחת סיסמה? מנהלת הקבוצה יכולה לקבוע לך חדשה.</p>
     </AuthScreen>
   );
 }

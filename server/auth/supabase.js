@@ -47,7 +47,7 @@ export function createSupabaseAuth({ url, anonKey, serviceRoleKey, appUrl }) {
       return error ? null : { userId: data.user.id, email: data.user.email, method: method(token) };
     },
     async setPassword(userId, password) {
-      const { error } = await admin.auth.admin.updateUserById(userId, { password });
+      const { error } = await admin.auth.admin.updateUserById(userId, { password, email_confirm: true });
       if (error) fail(error, 'שמירת הסיסמה נכשלה');
     },
   };

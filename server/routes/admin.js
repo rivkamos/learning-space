@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
-import { inviteMember } from '../lib/members.js';
+import { addMember, setFirstPassword } from '../lib/members.js';
 import { transaction } from '../lib/transaction.js';
 import * as v from '../lib/validate.js';
 
@@ -26,18 +26,22 @@ export default (ctx) => {
     const group = (await db.query('insert into groups (name) values ($1) returning id, name', [name])).rows[0];
     let status;
     try {
-      ({ status } = await inviteMember(ctx, { email, groupId: group.id, role: 'group_admin', allowSystemAdmin: true }));
+      ({ status } = await addMember(ctx, { email, password: req.body.password, groupId: group.id, role: 'group_admin', allowSystemAdmin: true }));
     } catch (err) {
       await db.query('delete from groups where id = $1', [group.id]);
       throw err;
     }
-    res.status(201).json({ ...group, adminEmail: email, joined: status === 'added', status });
+    res.status(201).json({ ...group, adminEmail: email, joined: true, status });
   });
 
-  router.post('/groups/:id/resend', requireSystemAdmin, async (req, res) => {
-    const { rows } = await db.query(`select * from profiles where group_id = $1 and role = 'group_admin'`, [req.params.id]);
-    if (!rows[0]) throw new HttpError(404, 'לא נמצא');
-    res.json(await inviteMember(ctx, { email: rows[0].email, groupId: req.params.id, role: 'group_admin' }));
+  router.post('/users/:id/password', requireSystemAdmin, async (req, res) => {
+    const { rows } = await db.query('select * from profiles where id = $1', [req.params.id]);
+    const target = rows[0];
+    if (!target || ((target.is_system_admin || target.role === 'system_admin') && target.id !== req.user.id)) {
+      throw new HttpError(404, 'המשתמשת לא נמצאה');
+    }
+    await setFirstPassword(ctx, target.id, req.body.password);
+    res.status(204).end();
   });
 
   async function findGroup(id) {
@@ -64,7 +68,7 @@ export default (ctx) => {
       throw new HttpError(409, 'הכתובת כבר רשומה במערכת');
     }
     if (existing?.group_id === group.id && existing.role === 'group_admin') throw new HttpError(409, 'כבר מנהלת הקבוצה');
-    if (!existing?.group_id) await inviteMember(ctx, { email, groupId: group.id, role: 'student', allowSystemAdmin: true });
+    if (!existing?.group_id) await addMember(ctx, { email, password: req.body.password, groupId: group.id, role: 'student', allowSystemAdmin: true });
     await transaction(db, async (client) => {
       await client.query(`update profiles set role = 'student' where group_id = $1 and role = 'group_admin'`, [group.id]);
       await client.query(`update profiles set role = 'group_admin' where email = $1 and group_id = $2`, [email, group.id]);

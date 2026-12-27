@@ -42,12 +42,9 @@ export async function startApp() {
     return as(res.body.accessToken);
   }
 
-  /** Follows the emailed link, chooses a password and returns a signed-in client. */
+  /** Signs in with the password chosen by whoever added her. */
   async function join(email) {
-    const mail = auth.sent.findLast((m) => m.email === email);
-    const token = new URLSearchParams(new URL(mail.link).hash.slice(1)).get('access_token');
-    const res = await api.post('/api/auth/set-password').send({ token, password: PASSWORD }).expect(200);
-    const client = as(res.body.accessToken);
+    const client = await login(email);
     client.id = (await client.get('/auth/me')).body.id;
     return client;
   }
@@ -56,10 +53,10 @@ export async function startApp() {
   async function group(prefix, studentCount = 2) {
     const root = await systemAdmin();
     const adminEmail = `${prefix}-admin@example.com`;
-    const { body } = await root.post('/admin/groups').send({ name: prefix, adminEmail }).expect(201);
+    const { body } = await root.post('/admin/groups').send({ name: prefix, adminEmail, password: PASSWORD }).expect(201);
     const admin = await join(adminEmail);
     const emails = Array.from({ length: studentCount }, (_, i) => `${prefix}-${i}@example.com`);
-    if (emails.length) await admin.post('/students').send({ emails }).expect(200);
+    for (const email of emails) await admin.post('/students').send({ email, password: PASSWORD }).expect(201);
     const students = [];
     for (const email of emails) students.push(await join(email));
     return { id: body.id, admin, students };
