@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { X } from 'lucide-react';
-import { BannerArt } from './Art.jsx';
 
 /** const { data, error, loading, reload } = useLoad(() => api('/subjects'), []) */
 export function useLoad(fn, deps) {
@@ -19,15 +18,14 @@ export function useLoad(fn, deps) {
   return { ...state, reload: useCallback(() => setVersion((v) => v + 1), []) };
 }
 
-export function PageBanner({ title, subtitle, actions, art = <BannerArt /> }) {
+export function PageBanner({ title, subtitle, actions }) {
   return (
-    <header className="banner">
-      <div className="banner-art" aria-hidden="true">{art}</div>
-      <div className="banner-text">
+    <header className="head">
+      <div>
         <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
+        {subtitle && <p className="note">{subtitle}</p>}
       </div>
-      {actions && <div className="banner-actions">{actions}</div>}
+      {actions && <div className="head-actions">{actions}</div>}
     </header>
   );
 }
@@ -41,7 +39,7 @@ export function Card({ title, action, children, className = '' }) {
   );
 }
 
-/** variant: primary (navy) | blue | ghost | danger */
+/** variant: primary | blue (both filled blue) | ghost (white) | danger */
 export function Button({ variant = 'primary', small, className = '', ...props }) {
   return <button type="button" className={`btn btn-${variant} ${small ? 'btn-small' : ''} ${className}`} {...props} />;
 }

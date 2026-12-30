@@ -1,4 +1,4 @@
-.links-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--lavender); color: var(--navy); }
-.links-title { display: block; font-weight: 600; }
-.links-title:hover { text-decoration: underline; }
-.links-host { display: block; text-align: right; }
+.links-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--tint); color: var(--blue); }
+.links-title { display: block; font-weight: 700; color: var(--ink); }
+.links-title:hover { color: var(--blue); text-decoration: underline; }
+.links-host { display: block; text-align: right; font-family: var(--mono); font-size: 13px; }

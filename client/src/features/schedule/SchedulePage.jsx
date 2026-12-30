@@ -74,7 +74,6 @@ export default function SchedulePage() {
           <>
             <Button
               variant="ghost"
-              className="sched-on-dark"
               disabled={busy || view.lessons.length > 0}
               title={view.lessons.length ? 'בשבוע הזה כבר יש שיעורים' : undefined}
               onClick={() => act('/schedule/duplicate', { method: 'POST', body: { week: view.week } })}

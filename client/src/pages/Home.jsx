@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { HeroArt, RibbonArt } from '../components/Art.jsx';
+import { HeroArt } from '../components/Art.jsx';
 import { Card, EmptyState, useLoad } from '../components/ui.jsx';
 import TodayWidget from '../features/schedule/TodayWidget.jsx';
 import DeadlineWidget from '../features/tasks/DeadlineWidget.jsx';
+
+function greeting(hour) {
+  if (hour >= 5 && hour < 12) return 'בוקר טוב!';
+  if (hour >= 12 && hour < 17) return 'צהריים טובים!';
+  if (hour >= 17 && hour < 21) return 'ערב טוב!';
+  return 'לילה טוב!';
+}
 
 export default function Home() {
   const { user } = useAuth();
@@ -22,31 +29,35 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-art" aria-hidden="true"><HeroArt /></div>
-        <div className="hero-body">
-          <h1>מסע הלמידה שלך,<br />בקצב שלך</h1>
-          <p>ללמוד. לשתף. להתקדם יחד.</p>
+      <section className="box hero">
+        <div className="hero-txt">
+          <p className="hand">{greeting(new Date().getHours())}</p>
+          <h1>מסע הלמידה שלך, בקצב שלך</h1>
+          <p className="note">// ללמוד · לשתף · להתקדם יחד</p>
+          <div className="term">
+            <span>~/learning $</span>
+            <p>{user.group.name} · {subjects.loading ? 'טוען…' : list.length === 1 ? 'מקצוע אחד' : `${list.length} מקצועות`}<span className="cur" /></p>
+          </div>
           <form className="hero-search" onSubmit={search}>
-            <Search size={18} aria-hidden="true" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש מקצוע…" aria-label="חיפוש מקצוע" />
-            <button type="submit" aria-label="חיפוש"><ArrowLeft size={18} /></button>
+            <button type="submit" className="btn btn-primary"><ArrowLeft size={16} aria-hidden="true" />חיפוש</button>
           </form>
           {list.length > 0 && (
             <div className="chips">
-              <span>המקצועות של {user.group.name}:</span>
+              <span>קפיצה מהירה:</span>
               {list.slice(0, 4).map((s) => <Link key={s.id} className="chip" to={`/subjects/${s.id}`}>{s.name}</Link>)}
             </div>
           )}
         </div>
+        <HeroArt />
       </section>
 
       <div className="home-grid">
         <DeadlineWidget />
         <TodayWidget />
-        <Link to="/chat" className="promo">
-          <span className="promo-art" aria-hidden="true"><RibbonArt /></span>
-          <span className="promo-text">לומדות לעומק.<br />מתקדמות יחד.</span>
+        <Link to="/chat" className="box promo">
+          <span className="hand">לומדות לעומק.<br />מתקדמות יחד.</span>
+          <span className="note">// לצ׳אט של הקבוצה ←</span>
         </Link>
         <Card title="המקצועות שלנו" action={<Link to="/subjects">הכול ←</Link>} className="span-3">
           {list.length ? (
