@@ -1,15 +1,15 @@
-.chat { display: flex; flex-direction: column; height: max(420px, calc(100vh - 290px)); }
+.chat { display: flex; flex-direction: column; height: max(420px, calc(100vh - 260px)); }
 .chat-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-inline-end: 6px; }
-.chat-older { display: flex; margin: 0 auto 8px; }
-.chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.chat-older { display: flex; margin: 0 auto 10px; }
+.chat-list { list-style: none; margin: 0; padding: 0 0 6px; display: flex; flex-direction: column; gap: 12px; }
 .chat-list li { display: flex; align-items: flex-start; gap: 10px; }
-.chat-bubble { max-width: 70%; min-width: 0; background: var(--mist); border-radius: 14px; padding: 8px 14px; }
+.chat-bubble { max-width: 70%; min-width: 0; background: #fff; border: 1.5px solid var(--rule); border-radius: 12px; padding: 7px 14px 9px; }
 /* Her own messages sit on the opposite side from the rest of the group. */
 .chat-list li.chat-own { flex-direction: row-reverse; }
-.chat-own .chat-bubble { background: var(--lavender); }
-.chat-meta { display: flex; gap: 10px; font-size: 12px; color: var(--muted); }
-.chat-meta bdi { font-weight: 700; color: var(--ink); }
+.chat-own .chat-bubble { background: var(--tint); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.chat-meta { display: flex; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+.chat-meta bdi { font: 700 13px var(--sans); color: var(--ink); }
 .chat-bubble p { white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
 .chat-bubble a { unicode-bidi: isolate; text-decoration: underline; }
-.chat-form { flex-direction: row; align-items: flex-end; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
-.chat-form textarea { flex: 1; min-width: 0; resize: none; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 9px 12px; }
+.chat-form { flex-direction: row; align-items: flex-end; gap: 10px; border-top: 1.5px dashed var(--rule); padding-top: 14px; margin-top: 14px; }
+.chat-form textarea { flex: 1; min-width: 0; resize: none; }

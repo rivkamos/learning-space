@@ -1,17 +1,16 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { BookOpen, CalendarDays, House, LogOut, MessagesSquare, Users, Building2 } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Avatar } from './ui.jsx';
+import { BrandMark } from './Art.jsx';
 import TaskBell from '../features/tasks/TaskBell.jsx';
 import UpcomingPopup from '../features/tasks/UpcomingPopup.jsx';
 
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l9 9-9 9-9-9Z" fill="none" stroke="#fff" strokeWidth="2" /><circle cx="12" cy="12" r="2.6" fill="#fff" /></svg>
-      </span>
-      מרחב למידה
+      <BrandMark />
+      <span><b>מרחב למידה</b><i>// ללמוד · לשתף · להתקדם</i></span>
     </span>
   );
 }
@@ -30,26 +29,29 @@ export default function Layout() {
   const links = [...groupLinks, ...(user.isSystemAdmin ? [{ to: '/admin', label: 'קבוצות', icon: Building2 }] : [])];
   return (
     <div className="shell">
-      <nav className="rail" aria-label="ניווט מהיר">
-        {links.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}><Icon size={20} /></NavLink>
-        ))}
-        <button type="button" className="rail-exit" onClick={logout} aria-label="יציאה" title="יציאה"><LogOut size={20} /></button>
-      </nav>
-      <div className="main">
-        <header className="topbar">
-          <Brand />
-          <nav className="topnav" aria-label="ניווט ראשי">
-            {links.map(({ to, label }) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
-          </nav>
-          <div className="who">
-            {user.group && <span className="group-pill">{user.group.name}</span>}
+      <header className="side">
+        <Brand />
+        <nav aria-label="ניווט ראשי">
+          {links.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === '/'} className="nav">
+              <span className="nav-icon" aria-hidden="true"><Icon size={18} /></span>
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="side-foot">
+          {user.group && <p className="note">// הקבוצה<br />{user.group.name}</p>}
+          <div className="side-tools">
+            <NavLink to="/account" className="me" title={`החשבון שלי: ${user.email}`} aria-label="החשבון שלי">
+              <Avatar email={user.email} />
+              <bdi>{user.email}</bdi>
+            </NavLink>
             {user.group && <TaskBell />}
-            <Link to="/account" title={`החשבון שלי: ${user.email}`} aria-label="החשבון שלי"><Avatar email={user.email} /></Link>
           </div>
-        </header>
-        <main className="content"><Outlet /></main>
-      </div>
+          <button type="button" className="btn" onClick={logout}><LogOut size={16} aria-hidden="true" />יציאה</button>
+        </div>
+      </header>
+      <main className="content"><Outlet /></main>
       {user.group && <UpcomingPopup />}
     </div>
   );

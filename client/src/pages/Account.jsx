@@ -26,7 +26,7 @@ export default function Account() {
 
   return (
     <>
-      <PageBanner title="החשבון שלי" subtitle={<bdi>{user.email}</bdi>} actions={<Button variant="ghost" className="on-dark" onClick={logout}>יציאה</Button>} />
+      <PageBanner title="החשבון שלי" subtitle={<bdi>{user.email}</bdi>} actions={<Button variant="ghost" onClick={logout}>יציאה</Button>} />
       <Card title="שינוי סיסמה" className="narrow">
         <form onSubmit={submit}>
           <Field label="הסיסמה הנוכחית" name="current" type="password" dir="ltr" autoComplete="current-password" required />
